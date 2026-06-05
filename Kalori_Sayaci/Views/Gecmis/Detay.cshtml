@@ -1,0 +1,161 @@
+﻿@model List<Kalori_Sayaci.Models.GunlukKayit>
+@{
+    ViewData["Title"] = "Günlük Detay";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', sans-serif;
+            padding-bottom: 30px;
+        }
+
+        .meal-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: none;
+        }
+
+        .macro-badge {
+            font-size: 0.75rem;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .meal-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-white p-3 shadow-sm d-flex align-items-center mb-4 sticky-top">
+        <a asp-action="Index" class="text-dark fs-4 me-3"><i class="bi bi-arrow-left"></i></a>
+        <h5 class="mb-0 fw-bold">@ViewBag.SecilenTarih</h5>
+    </div>
+
+    <div class="container pb-4">
+
+        @if (Model.Any())
+        {
+            <div class="summary-card mb-4 text-center">
+                <h6 class="text-muted fw-bold mb-2" style="font-size: 0.85rem;">GÜNLÜK TOPLAM</h6>
+                <h1 class="fw-bold text-success mb-4">@ViewBag.ToplamKca <span class="fs-5 text-muted fw-normal">kcal</span></h1>
+
+                <div class="d-flex justify-content-around bg-white p-3 rounded-4 shadow-sm border">
+                    <div>
+                        <span class="d-block fw-bold fs-5 text-primary">@ViewBag.ToplamPro g</span>
+                        <small class="text-muted fw-bold" style="font-size: 0.75rem;">PROTEİN</small>
+                    </div>
+                    <div class="border-end border-start px-3">
+                        <span class="d-block fw-bold fs-5 text-warning">@ViewBag.ToplamKarb g</span>
+                        <small class="text-muted fw-bold" style="font-size: 0.75rem;">KARBONHİDRAT</small>
+                    </div>
+                    <div>
+                        <span class="d-block fw-bold fs-5 text-danger">@ViewBag.ToplamYag g</span>
+                        <small class="text-muted fw-bold" style="font-size: 0.75rem;">YAĞ</small>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <h6 class="text-muted fw-bold mb-3 ms-2" style="font-size: 0.85rem;">TÜKETİLENLER</h6>
+
+        @if (!Model.Any())
+        {
+            <div class="text-center mt-5 text-muted">
+                <i class="bi bi-info-circle fs-1"></i>
+                <p class="mt-2">Bu güne ait detaylı kayıt bulunamadı.</p>
+            </div>
+        }
+        else
+        {
+            foreach (var kayit in Model)
+            {
+                double kca = 0, pro = 0, karb = 0, yag = 0;
+                string ad = "";
+
+                if (kayit.Besin != null)
+                {
+                    var c = kayit.Besin.Birim == Kalori_Sayaci.Models.OlcumBirimi.Adet ? kayit.TuketilenMiktar : kayit.TuketilenMiktar / 100;
+                    kca = kayit.Besin.Kalori * c; pro = kayit.Besin.Protein * c; karb = kayit.Besin.Karbonhidrat * c; yag = kayit.Besin.Yag * c;
+                    ad = kayit.Besin.Ad;
+                }
+                else if (kayit.Tarif != null)
+                {
+                    foreach (var m in kayit.Tarif.Malzemeler)
+                    {
+                        var c = (m.Besin.Birim == Kalori_Sayaci.Models.OlcumBirimi.Adet ? m.Miktar : m.Miktar / 100) * kayit.TuketilenMiktar;
+                        kca += m.Besin.Kalori * c; pro += m.Besin.Protein * c; karb += m.Besin.Karbonhidrat * c; yag += m.Besin.Yag * c;
+                    }
+                    ad = kayit.Tarif.Ad;
+                }
+
+                <div class="meal-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="meal-icon bg-light">
+                            @if (kayit.OgunTipi == "Kahvaltı")
+                            {
+                                <span>🍳</span>
+                            }
+                            else if (kayit.OgunTipi == "Öğle")
+                            {
+                                <span>🥗</span>
+                            }
+                            else if (kayit.OgunTipi == "Akşam")
+                            {
+                                <span>🥩</span>
+                            }
+                            else
+                            {
+                                <span>🍎</span>
+                            }
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">@ad</h6>
+                            <small class="text-muted">@kayit.OgunTipi | @kayit.TuketilenMiktar @(kayit.Besin?.Birim.ToString() ?? "Porsiyon")</small>
+                        </div>
+                        <div class="ms-auto text-end">
+                            <span class="fw-bold text-success">@Math.Round(kca) kcal</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <span class="macro-badge bg-primary bg-opacity-10 text-primary">P: @Math.Round(pro, 1)g</span>
+                        <span class="macro-badge bg-warning bg-opacity-10 text-dark">K: @Math.Round(karb, 1)g</span>
+                        <span class="macro-badge bg-danger bg-opacity-10 text-danger">Y: @Math.Round(yag, 1)g</span>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,90 @@
+﻿@{
+    ViewData["Title"] = "Giriş Yap";
+    Layout = null; // Varsayılan web sitesi menüsünü iptal edip, mobil uygulama hissi veriyoruz.
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Giriş - Kalori Sayacı</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .login-container {
+            max-width: 400px;
+            margin: 0 auto;
+            margin-top: 15vh; /* Mobilde ekranın tam ortasına gelmesi için */
+            padding: 20px;
+        }
+        .brand-logo {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 800;
+            font-size: 2rem;
+            color: #198754; /* Bootstrap Success Rengi */
+        }
+        .form-control {
+            border-radius: 12px;
+            padding: 12px 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+        }
+        .form-control:focus {
+            box-shadow: none;
+            border-color: #198754;
+        }
+        .btn-login {
+            border-radius: 12px;
+            padding: 14px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="brand-logo">
+            🥑 Kalori Takip
+        </div>
+
+        <div class="card shadow-sm border-0" style="border-radius: 16px;">
+            <div class="card-body p-4">
+
+                @if (TempData["Hata"] != null)
+                {
+                    <div class="alert alert-danger rounded-3 p-2 text-center" style="font-size:0.9rem;">
+                        @TempData["Hata"]
+                    </div>
+                }
+
+                <form asp-controller="Account" asp-action="Login" method="post">
+                    <div class="mb-3">
+                        <label class="form-label text-muted fw-bold" style="font-size: 0.85rem;">E-Posta Adresi</label>
+                        <input type="email" name="email" class="form-control" placeholder="ornek@mail.com" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-muted fw-bold" style="font-size: 0.85rem;">Şifre</label>
+                        <input type="password" name="sifre" class="form-control" placeholder="••••••" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-login shadow-sm">GİRİŞ YAP</button>
+                </form>
+
+            </div>
+        </div>
+
+        <div class="text-center mt-4 text-muted" style="font-size: 0.8rem;">
+            Sadece yetkili kullanıcılar giriş yapabilir.
+        </div>
+    </div>
+
+</body>
+</html>

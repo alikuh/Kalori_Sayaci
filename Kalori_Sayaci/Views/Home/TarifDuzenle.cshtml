@@ -1,0 +1,178 @@
+﻿@model Kalori_Sayaci.Models.Tarif
+@{
+    ViewData["Title"] = "Tarif Düzenle";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tarif Düzenle</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-bottom: 50px;
+        }
+
+        .header-bar {
+            background-color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+        }
+
+        .back-button {
+            color: #212529;
+            font-size: 1.5rem;
+            text-decoration: none;
+            margin-right: 15px;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+        }
+
+            .form-control:focus, .form-select:focus {
+                box-shadow: none;
+                border-color: #0d6efd;
+            }
+
+        .btn-save {
+            border-radius: 12px;
+            padding: 14px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .malzeme-satiri {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px dashed #ced4da;
+            position: relative;
+        }
+
+        .btn-sil {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            font-size: 12px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-bar">
+        <a asp-controller="Home" asp-action="Kutuphane" class="back-button"><i class="bi bi-arrow-left-short"></i></a>
+        <h5 class="mb-0 fw-bold" style="color: #0d6efd;">Tarifini Güncelle</h5>
+    </div>
+
+    <div class="form-card">
+        <form asp-controller="Home" asp-action="TarifDuzenle" method="post">
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <div class="mb-4">
+                <label class="form-label text-muted fw-bold" style="font-size: 0.85rem;">TARİFİN ADI</label>
+                <input type="text" name="tarifAdi" class="form-control form-control-lg" value="@Model.Ad" required>
+            </div>
+
+            <label class="form-label text-muted fw-bold mb-2" style="font-size: 0.85rem;">İÇİNDEKİ MALZEMELER</label>
+
+            <div id="malzemelerKutusu">
+                @foreach (var malzeme in Model.Malzemeler)
+                {
+                    <div class="malzeme-satiri">
+                        <button type="button" class="btn-sil" onclick="buSatiriSil(this)"><i class="bi bi-x"></i></button>
+                        <div class="mb-2">
+                            <select name="besinIds" class="form-select" required>
+                                @foreach (var besin in ViewBag.Besinler)
+                                {
+                                    if (besin.Id == malzeme.BesinId)
+                                    {
+                                        <option value="@besin.Id" selected>@besin.Ad</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@besin.Id">@besin.Ad</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div>
+                            <div class="input-group">
+                                <input type="number" name="miktarlar" class="form-control" value="@malzeme.Miktar.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="0.1" required>
+                                <span class="input-group-text bg-white text-muted">Birim</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <button type="button" id="btnYeniMalzeme" class="btn btn-outline-primary btn-sm fw-bold w-100 mb-4" style="border-radius: 10px; border-style: dashed;">
+                + Yeni Malzeme Ekle
+            </button>
+
+            <button type="submit" class="btn btn-primary btn-save shadow-sm">DEĞİŞİKLİKLERİ KAYDET</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('btnYeniMalzeme').addEventListener('click', function() {
+            var kutu = document.getElementById('malzemelerKutusu');
+            var yeniSatir = document.createElement('div');
+            yeniSatir.className = 'malzeme-satiri';
+            yeniSatir.innerHTML = `
+                <button type="button" class="btn-sil" onclick="buSatiriSil(this)"><i class="bi bi-x"></i></button>
+                <div class="mb-2">
+                    <select name="besinIds" class="form-select" required>
+                        <option value="" disabled selected>Besin Seçin...</option>
+        @foreach (var besin in ViewBag.Besinler)
+        {
+                                <option value="@besin.Id">@besin.Ad</option>
+        }
+                    </select>
+                </div>
+                <div>
+                    <div class="input-group">
+                        <input type="number" name="miktarlar" class="form-control" placeholder="Miktar" step="0.1" required>
+                        <span class="input-group-text bg-white text-muted">Birim</span>
+                    </div>
+                </div>
+            `;
+            kutu.appendChild(yeniSatir);
+        });
+
+        function buSatiriSil(buton) {
+            buton.parentElement.remove();
+        }
+    </script>
+</body>
+</html>

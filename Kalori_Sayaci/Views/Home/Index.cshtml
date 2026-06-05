@@ -1,0 +1,581 @@
+﻿@model Kalori_Sayaci.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    Layout = null;
+
+    var kaloriYuzde = Model.HedefKalori > 0 ? Math.Min(100, (Model.AlinanKalori / Model.HedefKalori) * 100) : 0;
+    var proteinYuzde = Model.HedefProtein > 0 ? Math.Min(100, (Model.AlinanProtein / Model.HedefProtein) * 100) : 0;
+    var karbYuzde = Model.HedefKarbonhidrat > 0 ? Math.Min(100, (Model.AlinanKarbonhidrat / Model.HedefKarbonhidrat) * 100) : 0;
+    var yagYuzde = Model.HedefYag > 0 ? Math.Min(100, (Model.AlinanYag / Model.HedefYag) * 100) : 0;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kalori Sayacı</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #f0f4f2;
+            font-family: 'DM Sans', 'Segoe UI', sans-serif;
+            padding-bottom: 90px;
+            margin: 0;
+        }
+
+        /* ── HEADER ── */
+        .header-card {
+            background: #198754;
+            color: white;
+            border-radius: 0 0 28px 28px;
+            padding: 36px 20px 60px;
+        }
+
+        .profile-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 999px;
+            padding: 6px 14px 6px 6px;
+            text-decoration: none;
+            color: white;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+
+            .profile-pill:hover {
+                background: rgba(255,255,255,0.28);
+                color: white;
+            }
+
+            .profile-pill .avatar {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                background: rgba(255,255,255,0.3);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 11px;
+                font-weight: 600;
+                letter-spacing: 0.03em;
+            }
+
+            .profile-pill span {
+                font-size: 13px;
+                font-weight: 500;
+            }
+
+        .streak-badge {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* ── CARDS ── */
+        .card-surface {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid rgba(0,0,0,0.06);
+            padding: 20px;
+        }
+
+        .stat-card {
+            margin: -36px 16px 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: #888;
+            margin-bottom: 14px;
+        }
+
+        /* ── KALORI ÖZET ── */
+        .kalori-mini {
+            background: #f5f7f5;
+            border-radius: 14px;
+            padding: 12px 10px;
+            text-align: center;
+        }
+
+            .kalori-mini .val {
+                font-size: 19px;
+                font-weight: 600;
+                line-height: 1.1;
+            }
+
+            .kalori-mini .lbl {
+                font-size: 11px;
+                color: #999;
+                margin-top: 3px;
+            }
+
+        .kalori-center .val {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        /* ── PROGRESS ── */
+        .prog-track {
+            background: #eff1ef;
+            border-radius: 999px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .prog-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.5s ease;
+        }
+
+        /* ── MAKRO SATIRI ── */
+        .macro-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+            .macro-row:last-child {
+                margin-bottom: 0;
+            }
+
+        .macro-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .macro-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: #333;
+            width: 90px;
+            flex-shrink: 0;
+        }
+
+        .macro-bar-wrap {
+            flex: 1;
+        }
+
+        .macro-amount {
+            font-size: 12px;
+            color: #999;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* ── YEMEK ÖĞELERI ── */
+        .food-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+            .food-item:last-child {
+                border-bottom: none;
+            }
+
+        .food-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+            .food-icon.kahvalti {
+                background: #fff8e1;
+            }
+
+            .food-icon.ogle {
+                background: #e8f5e9;
+            }
+
+            .food-icon.aksam {
+                background: #fce4ec;
+            }
+
+            .food-icon.atistirma {
+                background: #e3f2fd;
+            }
+
+        .food-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .food-meta {
+            font-size: 11px;
+            color: #aaa;
+            margin: 2px 0 0;
+        }
+
+        .food-macros {
+            display: flex;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+            .food-macros span {
+                font-size: 11px;
+                font-weight: 500;
+            }
+
+        .food-kcal {
+            font-size: 14px;
+            font-weight: 600;
+            color: #198754;
+            white-space: nowrap;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            margin-top: 2px;
+            transition: color 0.15s;
+        }
+
+            .delete-btn:hover {
+                color: #dc3545;
+            }
+
+        /* ── ALT BAR ── */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid rgba(0,0,0,0.07);
+            padding: 12px 16px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .btn-library {
+            flex: 1;
+            background: #f5f7f5;
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 14px;
+            padding: 13px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+
+            .btn-library:hover {
+                background: #e8ece8;
+                color: #333;
+            }
+
+        .btn-add {
+            flex: 2;
+            background: #198754;
+            border: none;
+            border-radius: 14px;
+            padding: 13px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+
+            .btn-add:hover {
+                background: #157347;
+                color: white;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 24px 0;
+            color: #bbb;
+        }
+
+            .empty-state i {
+                font-size: 36px;
+                opacity: 0.4;
+            }
+
+            .empty-state p {
+                font-size: 13px;
+                margin: 8px 0 0;
+            }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div class="header-card">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <p style="margin:0; font-size:12px; opacity:0.7; letter-spacing:0.05em;">MERHABA,</p>
+                <h3 style="margin:2px 0 0; font-size:22px; font-weight:600;">@User.Identity.Name</h3>
+                <!-- Profil ve ayarlar -->
+                <a asp-controller="Profile" asp-action="Index" class="profile-pill">
+                    <div class="avatar">
+                        @{
+                            var name = User.Identity.Name ?? "";
+                            var initials = name.Length >= 2 ? name.Substring(0, 2).ToUpper() : name.ToUpper();
+                        }
+                        @initials
+                    </div>
+                    <span>Profil & Ayarlar</span>
+                    <i class="bi bi-chevron-right" style="font-size:11px; opacity:0.7;"></i>
+                </a>
+                <!-- Geçmiş Kayıtlar -->
+                <a asp-controller="Gecmis" asp-action="Index" class="profile-pill">
+                    <div class="avatar">
+                        @{
+                            var name = User.Identity.Name ?? "";
+                            var initials = name.Length >= 2 ? name.Substring(0, 2).ToUpper() : name.ToUpper();
+                        }
+                        @initials
+                    </div>
+                    <span> Geçmiş Kayıtlar </span>
+                    <i class="bi bi-chevron-right" style="font-size:11px; opacity:0.7;"></i>
+                </a>
+            </div>
+            <div class="d-flex flex-column align-items-end gap-2">
+                <a asp-controller="Account" asp-action="Logout" class="text-white text-decoration-none" style="font-size:1.4rem; opacity:0.85;">
+                    <i class="bi bi-box-arrow-right"></i>
+                </a>
+            </div> 
+        </div>
+    </div>
+
+    <div class="container-fluid px-0">
+
+        <!-- KALORİ KARTI -->
+        <div class="stat-card card-surface mb-3">
+            <p class="section-label mb-3 text-center fw-bold text-muted">BUGÜNKÜ DURUM</p>
+
+            <div class="row g-2 mb-4 align-items-center">
+                <div class="col-4 text-center">
+                    <div class="kalori-mini">
+                        <div class="val fw-bold fs-5 @(Model.KalanKalori < 0 ? "text-danger" : "text-dark")">@Math.Abs(Model.KalanKalori)</div>
+                        <div class="lbl" style="font-size:11px; color:#999;">@(Model.KalanKalori < 0 ? "Fazla" : "Kalan")</div>
+                    </div>
+                </div>
+
+                <div class="col-4 text-center kalori-center">
+                    <div class="val text-success fw-bolder" style="font-size: 2.2rem; line-height: 1;">@Model.AlinanKalori</div>
+                    <div class="lbl fw-bold mt-1" style="font-size:13px; color:#198754;">Alınan kcal</div>
+                </div>
+
+                <div class="col-4 text-center">
+                    <div class="kalori-mini">
+                        <div class="val fw-bold fs-5 text-secondary">@Model.HedefKalori</div>
+                        <div class="lbl" style="font-size:11px; color:#999;">Hedef</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="prog-track">
+                <div class="prog-fill @(Model.KalanKalori < 0 ? "bg-danger" : "")"
+                     style="width: @kaloriYuzde.ToString("0.##").Replace(",",".")%; background-color: @(Model.KalanKalori < 0 ? "" : "#198754");"></div>
+            </div>
+            <div class="d-flex justify-content-between mt-2">
+                <div style="font-size:11px; color:#aaa;">0</div>
+                <div style="font-size:11px; color:#aaa; font-weight: bold;">
+                    %@kaloriYuzde.ToString("0") tamamlandı
+                </div>
+            </div>
+        </div>
+
+        <!-- MAKROLAR -->
+        <div class="card-surface mx-3 mb-3">
+            <p class="section-label">MAKROLAR</p>
+
+            <div class="macro-row">
+                <div class="macro-dot" style="background:#378ADD;"></div>
+                <div class="macro-name">Protein</div>
+                <div class="macro-bar-wrap">
+                    <div class="prog-track">
+                        <div class="prog-fill" style="width: @proteinYuzde.ToString("0.##").Replace(",",".")%; background:#378ADD;"></div>
+                    </div>
+                </div>
+                <div class="macro-amount">@Model.AlinanProtein / @Model.HedefProtein g</div>
+            </div>
+
+            <div class="macro-row">
+                <div class="macro-dot" style="background:#EF9F27;"></div>
+                <div class="macro-name">Karbonhidrat</div>
+                <div class="macro-bar-wrap">
+                    <div class="prog-track">
+                        <div class="prog-fill" style="width: @karbYuzde.ToString("0.##").Replace(",",".")%; background:#EF9F27;"></div>
+                    </div>
+                </div>
+                <div class="macro-amount">@Model.AlinanKarbonhidrat / @Model.HedefKarbonhidrat g</div>
+            </div>
+
+            <div class="macro-row">
+                <div class="macro-dot" style="background:#E24B4A;"></div>
+                <div class="macro-name">Yağ</div>
+                <div class="macro-bar-wrap">
+                    <div class="prog-track">
+                        <div class="prog-fill" style="width: @yagYuzde.ToString("0.##").Replace(",",".")%; background:#E24B4A;"></div>
+                    </div>
+                </div>
+                <div class="macro-amount">@Model.AlinanYag / @Model.HedefYag g</div>
+            </div>
+        </div>
+
+        <!-- BUGÜN YENENLER -->
+        <div class="card-surface mx-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <p class="section-label mb-0">BUGÜN YENENLER</p>
+                @if (Model.BugununYemekleri != null && Model.BugununYemekleri.Any())
+                {
+                    <span style="font-size:12px; color:#198754; font-weight:500;">@Model.BugununYemekleri.Count() öğün</span>
+                }
+            </div>
+
+            @if (Model.BugununYemekleri == null || !Model.BugununYemekleri.Any())
+            {
+                <div class="empty-state">
+                    <i class="bi bi-egg-fried"></i>
+                    <p>Henüz bir şey yemediniz.</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var yemek in Model.BugununYemekleri)
+                {
+                    double anlikKalori = 0, anlikPro = 0, anlikKarb = 0, anlikYag = 0;
+                    string birimYazisi = "";
+
+                    if (yemek.Besin != null)
+                    {
+                        var carpan = yemek.Besin.Birim == Kalori_Sayaci.Models.OlcumBirimi.Adet
+                        ? yemek.TuketilenMiktar
+                        : (yemek.TuketilenMiktar / 100);
+                        anlikKalori = yemek.Besin.Kalori * carpan;
+                        anlikPro = yemek.Besin.Protein * carpan;
+                        anlikKarb = yemek.Besin.Karbonhidrat * carpan;
+                        anlikYag = yemek.Besin.Yag * carpan;
+                        birimYazisi = yemek.Besin.Birim.ToString();
+                    }
+                    else if (yemek.Tarif != null && yemek.Tarif.Malzemeler != null)
+                    {
+                        foreach (var malzeme in yemek.Tarif.Malzemeler)
+                        {
+                            var carpan = malzeme.Besin.Birim == Kalori_Sayaci.Models.OlcumBirimi.Adet
+                            ? malzeme.Miktar
+                            : (malzeme.Miktar / 100);
+                            carpan *= yemek.TuketilenMiktar;
+                            anlikKalori += malzeme.Besin.Kalori * carpan;
+                            anlikPro += malzeme.Besin.Protein * carpan;
+                            anlikKarb += malzeme.Besin.Karbonhidrat * carpan;
+                            anlikYag += malzeme.Besin.Yag * carpan;
+                        }
+                        birimYazisi = "Porsiyon";
+                    }
+
+                    var ikonClass = yemek.OgunTipi switch
+                    {
+                        "Kahvaltı" => "kahvalti",
+                        "Öğle" => "ogle",
+                        "Akşam" => "aksam",
+                        _ => "atistirma"
+                    };
+
+                    var ikonEmoji = yemek.OgunTipi switch
+                    {
+                        "Kahvaltı" => "🍳",
+                        "Öğle" => "🥗",
+                        "Akşam" => "🥩",
+                        _ => "🍎"
+                    };
+
+                    <div class="food-item">
+                        <div class="food-icon @ikonClass">@ikonEmoji</div>
+
+                        <div style="flex:1; min-width:0;">
+                            <p class="food-name">@(yemek.Besin?.Ad ?? yemek.Tarif?.Ad)</p>
+                            <p class="food-meta">@yemek.TuketilenMiktar @birimYazisi · @yemek.OgunTipi</p>
+                            <div class="food-macros">
+                                <span style="color:#378ADD;">@Math.Round(anlikPro, 1)g Pro</span>
+                                <span style="color:#EF9F27;">@Math.Round(anlikKarb, 1)g Karb</span>
+                                <span style="color:#E24B4A;">@Math.Round(anlikYag, 1)g Yağ</span>
+                            </div>
+                        </div>
+
+                        <div style="text-align:right; flex-shrink:0;">
+                            <div class="food-kcal">@Math.Round(anlikKalori) kcal</div>
+                            <form asp-controller="Home" asp-action="KayitSil" asp-route-id="@yemek.Id" method="post" class="mt-1">
+                                <button type="submit" class="delete-btn"
+                                        onclick="return confirm('Bu kaydı silmek istediğinize emin misiniz?')">
+                                    <i class="bi bi-trash"></i> Sil
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+    </div>
+
+    <!-- ALT BAR -->
+    <div class="bottom-bar">
+        <a asp-controller="Home" asp-action="Kutuphane" class="btn-library">
+            <i class="bi bi-journal-text" style="font-size:15px;"></i>
+            Kütüphane
+        </a>
+        <a asp-controller="Home" asp-action="YemekEkle" class="btn-add">
+            <i class="bi bi-plus" style="font-size:18px;"></i>
+            Yemek Ekle
+        </a>
+    </div>
+
+</body>
+</html>

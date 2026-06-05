@@ -1,0 +1,690 @@
+﻿@{
+    ViewData["Title"] = "Yemek Ekle";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Yemek Ekle</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f0f4f3;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-bottom: 40px;
+        }
+
+        .header-bar {
+            background-color: white;
+            padding: 14px 20px;
+            box-shadow: 0 1px 8px rgba(0,0,0,0.07);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .back-button {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #f4f7f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #212529;
+            font-size: 1.4rem;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px 22px;
+            margin: 16px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+        }
+
+        .section-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #8a9490;
+            letter-spacing: 0.6px;
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            padding: 13px 15px;
+            background-color: #f8faf9;
+            border: 1.5px solid #e2e8e5;
+            font-size: 14px;
+            color: #333;
+            transition: border-color .2s;
+        }
+
+            .form-control:focus, .form-select:focus {
+                box-shadow: none;
+                border-color: #198754;
+                background-color: #f0f8f4;
+            }
+
+        .btn-group-tabs {
+            display: flex;
+            border: 1.5px solid #dee2e6;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .btn-tab {
+            flex: 1;
+            padding: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            background: #f8f9fa;
+            color: #666;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .tarif-liste-elemani {
+            background: #f8faf9;
+            border: 1.5px solid #e8ecea;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .tarif-liste-elemani:hover {
+                border-color: #198754;
+                background: #f0f8f4;
+            }
+
+            .tarif-liste-elemani:active {
+                transform: scale(0.98);
+            }
+
+        .kcal-badge {
+            background: #e8f4ee;
+            color: #0f6e40;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .macro-badge {
+            padding: 10px 8px;
+            border-radius: 12px;
+            text-align: center;
+            flex: 1;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .tarif-scroll-kutusu {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+            .tarif-scroll-kutusu::-webkit-scrollbar {
+                width: 5px;
+            }
+
+            .tarif-scroll-kutusu::-webkit-scrollbar-track {
+                background: transparent;
+            }
+
+            .tarif-scroll-kutusu::-webkit-scrollbar-thumb {
+                background: #d1d5db;
+                border-radius: 10px;
+            }
+
+        .input-group-modern {
+            display: flex;
+            border: 1.5px solid #e2e8e5;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f8faf9;
+            transition: border-color .2s;
+        }
+
+            .input-group-modern:focus-within {
+                border-color: #198754;
+                background: #f0f8f4;
+            }
+
+            .input-group-modern input {
+                flex: 1;
+                border: none;
+                background: transparent;
+                padding: 13px 15px;
+                font-size: 14px;
+                color: #333;
+                outline: none;
+            }
+
+                .input-group-modern input::placeholder {
+                    color: #adb5bd;
+                }
+
+        .birim-yazisi {
+            padding: 13px 16px;
+            background: #eef0ef;
+            font-size: 13px;
+            font-weight: 700;
+            color: #6c757d;
+            border-left: 1px solid #e2e8e5;
+            white-space: nowrap;
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 16px;
+            background: #198754;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background .15s;
+        }
+
+            .btn-save:hover {
+                background: #157347;
+            }
+
+            .btn-save:active {
+                transform: scale(0.99);
+            }
+
+        .shortcut-btn {
+            flex: 1;
+            padding: 15px 12px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 2px solid;
+            background: transparent;
+            transition: opacity .15s, transform .1s;
+            text-decoration: none;
+        }
+
+            .shortcut-btn:active {
+                transform: scale(0.97);
+                opacity: .85;
+            }
+
+            .shortcut-btn.green {
+                border-color: #198754;
+                color: #198754;
+                background: #f0f8f4;
+            }
+
+            .shortcut-btn.blue {
+                border-color: #0d6efd;
+                color: #0d6efd;
+                background: #f0f4ff;
+            }
+
+        .shortcut-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+            .shortcut-icon.green {
+                background: #198754;
+                color: white;
+            }
+
+            .shortcut-icon.blue {
+                background: #0d6efd;
+                color: white;
+            }
+
+        .tarif-secildi-banner {
+            background: #edf7f1;
+            border: 1.5px solid #a3d9b8;
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .geri-btn {
+            background: white;
+            border: 1.5px solid #198754;
+            color: #198754;
+            border-radius: 10px;
+            padding: 7px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .tarif-detay-baslik-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .vazgec-btn {
+            background: #f4f7f6;
+            border: 1px solid #e2e8e5;
+            color: #555;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-tarif-sec {
+            width: 100%;
+            padding: 16px;
+            background: #0d6efd;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+            .btn-tarif-sec:hover {
+                background: #0b5ed7;
+            }
+
+        .malzeme-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f2f1;
+            font-size: 14px;
+        }
+
+            .malzeme-item:last-child {
+                border-bottom: none;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="header-bar">
+        <a asp-controller="Home" asp-action="Index" class="back-button">
+            <i class="bi bi-arrow-left-short"></i>
+        </a>
+        <h5 class="mb-0 fw-bold" style="font-size:17px;">Neler Yedin?</h5>
+    </div>
+
+    <div class="form-card">
+        <form asp-controller="Home" asp-action="YemekEkle" method="post">
+
+            <div class="mb-4">
+                <div class="section-label">ÖĞÜN TİPİ</div>
+                <select name="ogunTipi" class="form-select" required>
+                    <option value="" disabled selected>Öğün seçin...</option>
+                    <option value="Kahvaltı">🍳 Kahvaltı</option>
+                    <option value="Öğle">🥗 Öğle Yemeği</option>
+                    <option value="Akşam">🥩 Akşam Yemeği</option>
+                    <option value="Ara Öğün">🍎 Ara Öğün</option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <div class="btn-group-tabs">
+                    <input type="radio" class="btn-check" name="yemekTuru" id="btnBesin" checked autocomplete="off" onchange="turDegistir()">
+                    <label class="btn-tab" for="btnBesin" id="labelBesin" style="background:#198754;color:#fff;">
+                        <i class="bi bi-egg-fried me-1"></i> Tekil Besin
+                    </label>
+                    <input type="radio" class="btn-check" name="yemekTuru" id="btnTarif" autocomplete="off" onchange="turDegistir()">
+                    <label class="btn-tab" for="btnTarif" id="labelTarif">
+                        <i class="bi bi-journal-text me-1"></i> Benim Tarifim
+                    </label>
+                </div>
+            </div>
+
+            <div id="besinKutusu" class="mb-4">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <div class="section-label mb-0">BESİN SEÇ</div>
+                    <a asp-action="BesinEkle" style="color:#198754; text-decoration:none; font-size:12px; font-weight:700;">
+                        <i class="bi bi-plus-circle"></i> Yeni Besin Ekle
+                    </a>
+                </div>
+
+                <div class="input-group-modern" style="margin-bottom: 8px;">
+                    <i class="bi bi-search text-muted" style="padding: 13px 0 13px 15px;"></i>
+                    <input type="text" id="besinArama" placeholder="Hammadde ara..." oninput="besinAra()" style="padding-left:10px;">
+                </div>
+
+                <select name="besinId" id="besinSelect" class="form-select" required onchange="besinSecildi()">
+                    <option value="" disabled selected data-birim="Gram">Listeden seçin...</option>
+                </select>
+            </div>
+
+            <div id="tarifKutusu" style="display:none;" class="mb-4">
+                <input type="hidden" name="tarifId" id="gizliTarifId" value="">
+
+                <div id="tarifListeEkrani">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <div class="section-label mb-0">TARİF SEÇ</div>
+                        <a asp-action="TarifOlustur" style="color:#0d6efd; text-decoration:none; font-size:12px; font-weight:700;">
+                            <i class="bi bi-plus-circle"></i> Yeni Tarif Oluştur
+                        </a>
+                    </div>
+
+                    <div class="input-group-modern" style="margin-bottom: 12px;">
+                        <i class="bi bi-search text-muted" style="padding: 13px 0 13px 15px;"></i>
+                        <input type="text" id="tarifArama" placeholder="Tariflerinde ara..." oninput="tarifAra()" style="padding-left:10px;">
+                    </div>
+
+                    <div class="tarif-scroll-kutusu">
+                        @if (ViewBag.Tarifler != null)
+                        {
+                            foreach (var tarif in ViewBag.Tarifler)
+                            {
+                                <div class="tarif-liste-elemani" onclick="tarifDetayGoster(@tarif.Id)">
+                                    <div>
+                                        <div style="font-weight:700;font-size:14px;color:#1a1a1a;">@tarif.Ad</div>
+                                        <div style="font-size:12px;color:#8a9490;margin-top:2px;">Detay için tıkla</div>
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:8px;">
+                                        <span class="kcal-badge">@Math.Round(tarif.ToplamKalori) kcal</span>
+                                        <i class="bi bi-chevron-right" style="color:#adb5bd;font-size:12px;"></i>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                @if (ViewBag.Tarifler != null)
+                {
+                    foreach (var tarif in ViewBag.Tarifler)
+                    {
+                        double pro = 0, karb = 0, yag = 0;
+                        foreach (var m in tarif.Malzemeler)
+                        {
+                            var c = m.Besin.Birim == Kalori_Sayaci.Models.OlcumBirimi.Adet ? m.Miktar : m.Miktar / 100;
+                            pro += m.Besin.Protein * c;
+                            karb += m.Besin.Karbonhidrat * c;
+                            yag += m.Besin.Yag * c;
+                        }
+
+                        <div id="tarifDetay_@tarif.Id" class="tarif-detay-ekrani" style="display:none;">
+                            <div class="tarif-detay-baslik-bar">
+                                <button type="button" class="vazgec-btn" onclick="listeyeDon()">
+                                    <i class="bi bi-arrow-left" style="font-size:12px;"></i> Geri
+                                </button>
+                                <span style="font-size:13px;color:#8a9490;">Tarif Detayı</span>
+                            </div>
+
+                            <div style="margin-bottom:16px;">
+                                <div style="font-size:18px;font-weight:700;color:#1a1a1a;">@tarif.Ad</div>
+                                <div style="font-size:28px;font-weight:700;color:#198754;line-height:1.2;margin-top:4px;">
+                                    @Math.Round(tarif.ToplamKalori)
+                                    <span style="font-size:14px;color:#8a9490;font-weight:400;">kcal / porsiyon</span>
+                                </div>
+                            </div>
+
+                            <div style="display:flex;gap:10px;margin-bottom:20px;">
+                                <div class="macro-badge" style="background:#eaf0ff;color:#1a4db5;">
+                                    <div style="font-size:11px;opacity:.75;margin-bottom:2px;">Protein</div>
+                                    @Math.Round(pro, 1)g
+                                </div>
+                                <div class="macro-badge" style="background:#fff8e6;color:#8a5a00;">
+                                    <div style="font-size:11px;opacity:.75;margin-bottom:2px;">Karb.</div>
+                                    @Math.Round(karb, 1)g
+                                </div>
+                                <div class="macro-badge" style="background:#ffeeee;color:#c0392b;">
+                                    <div style="font-size:11px;opacity:.75;margin-bottom:2px;">Yağ</div>
+                                    @Math.Round(yag, 1)g
+                                </div>
+                            </div>
+
+                            <div class="section-label">İÇİNDEKİLER</div>
+                            <div style="background:#f8faf9;border-radius:12px;padding:4px 14px;margin-bottom:20px;">
+                                @foreach (var m in tarif.Malzemeler)
+                                {
+                                    <div class="malzeme-item">
+                                        <span style="color:#333;">
+                                            <i class="bi bi-dot" style="color:#198754;font-size:18px;"></i>@m.Besin.Ad
+                                        </span>
+                                        <span style="color:#8a9490;font-size:13px;font-weight:600;">
+                                            @m.Miktar @(m.Besin.Birim.ToString() == "Adet" ? "Adet" : m.Besin.Birim.ToString())
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+
+                            <button type="button" class="btn-tarif-sec" onclick="tarifSec(@tarif.Id, '@Html.Raw(tarif.Ad)')">
+                                <i class="bi bi-check-circle-fill me-2"></i> Bu Tarifi Seç
+                            </button>
+                        </div>
+                    }
+                }
+
+                <div id="tarifSecildiEkrani" style="display:none;" class="tarif-secildi-banner">
+                    <div>
+                        <div style="font-size:11px;font-weight:700;color:#0f6e40;letter-spacing:.4px;">SEÇİLEN TARİF</div>
+                        <div style="font-weight:700;color:#1a1a1a;font-size:15px;" id="secilenTarifAdiDisplay"></div>
+                    </div>
+                    <button type="button" class="geri-btn" onclick="listeyeDon()">
+                        <i class="bi bi-pencil-square me-1"></i>Değiştir
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="section-label">MİKTAR</div>
+                <div class="input-group-modern">
+                    <input type="number" id="miktarInput" name="miktar" placeholder="Örn: 150" step="0.1" required>
+                    <div class="birim-yazisi" id="birimYazisi">Birim</div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-save">
+                <i class="bi bi-check2-circle me-2"></i>GÜNLÜĞE KAYDET
+            </button>
+
+            <hr style="border:none;border-top:1px solid #eef0ef;margin:22px 0;">
+
+            <div style="display:flex;gap:10px;">
+                <a asp-controller="Home" asp-action="BesinEkle" class="shortcut-btn green">
+                    <div class="shortcut-icon green"><i class="bi bi-plus" style="font-size:14px;"></i></div>
+                    Yeni Hammadde
+                </a>
+                <a asp-controller="Home" asp-action="TarifOlustur" class="shortcut-btn blue">
+                    <div class="shortcut-icon blue"><i class="bi bi-book" style="font-size:13px;"></i></div>
+                    Tarif Oluştur
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        var tumBesinler = [
+        @foreach (var besin in ViewBag.Besinler)
+        {
+            <text>{ id: '@besin.Id', ad: '@Html.Raw(besin.Ad)', kalori: '@besin.Kalori', birim: '@besin.Birim.ToString()' },</text>
+        }
+        ];
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sayfa yüklendiğinde besin listesini ilk kez doldur
+        document.addEventListener("DOMContentLoaded", function() {
+            listeyiDoldur(tumBesinler);
+        });
+
+        // ==========================================
+        // 1. KURŞUN GEÇİRMEZ BESİN ARAMA MOTORU
+        // ==========================================
+        function besinAra() {
+            var filter = document.getElementById("besinArama").value.toLocaleLowerCase('tr-TR');
+
+            // Eğer arama kutusu boşsa hepsini göster
+            if (filter === "") {
+                listeyiDoldur(tumBesinler);
+                return;
+            }
+
+            // JavaScript içinde filtreleme yapıyoruz (HTML gizleme sorunlarına karşı)
+            var filtrelenmis = tumBesinler.filter(function(b) {
+                return b.ad.toLocaleLowerCase('tr-TR').indexOf(filter) > -1;
+            });
+
+            listeyiDoldur(filtrelenmis);
+        }
+
+        function listeyiDoldur(dataList) {
+            var select = document.getElementById("besinSelect");
+            select.innerHTML = '<option value="" disabled selected data-birim="Gram">Listeden seçin...</option>';
+
+            dataList.forEach(function(b) {
+                var opt = document.createElement('option');
+                opt.value = b.id;
+                opt.setAttribute('data-birim', b.birim);
+                opt.innerText = b.ad + " (" + b.kalori + " kcal)";
+                select.appendChild(opt);
+            });
+
+            // Liste değiştiği için birim yazısını sıfırlayalım
+            document.getElementById('birimYazisi').innerText = 'Birim';
+        }
+
+        // ==========================================
+        // 2. TARİF ARAMA MOTORU
+        // ==========================================
+        function tarifAra() {
+            var filter = document.getElementById("tarifArama").value.toLocaleLowerCase('tr-TR');
+            var elemanlar = document.querySelectorAll(".tarif-liste-elemani");
+
+            elemanlar.forEach(function(el) {
+                var txtValue = el.textContent || el.innerText;
+                if (txtValue.toLocaleLowerCase('tr-TR').indexOf(filter) > -1) {
+                    el.style.display = "flex";
+                } else {
+                    el.style.display = "none";
+                }
+            });
+        }
+
+        // ==========================================
+        // DİĞER ARAYÜZ FONKSİYONLARI (BİRİM, SEKME VB.)
+        // ==========================================
+        function besinSecildi() {
+            var selectBox = document.getElementById('besinSelect');
+            if(selectBox.selectedIndex <= 0) return; // Placeholder seçiliyse çık
+
+            var seciliOption = selectBox.options[selectBox.selectedIndex];
+            var birimYazisi = document.getElementById('birimYazisi');
+            var miktarInput = document.getElementById('miktarInput');
+
+            if (seciliOption && seciliOption.value !== "") {
+                var birim = seciliOption.getAttribute('data-birim') || 'Gram';
+                birimYazisi.innerText = birim;
+                if (birim === 'Adet') miktarInput.placeholder = "Örn: 1 veya 2";
+                else if (birim === 'Mililitre') miktarInput.placeholder = "Örn: 200";
+                else miktarInput.placeholder = "Örn: 150";
+            } else {
+                birimYazisi.innerText = 'Birim';
+            }
+        }
+
+        function turDegistir() {
+            var btnBesin = document.getElementById('btnBesin');
+            var besinKutusu = document.getElementById('besinKutusu');
+            var tarifKutusu = document.getElementById('tarifKutusu');
+            var besinSelect = document.getElementById('besinSelect');
+            var labelBesin = document.getElementById('labelBesin');
+            var labelTarif = document.getElementById('labelTarif');
+
+            if (btnBesin.checked) {
+                besinKutusu.style.display = 'block';
+                tarifKutusu.style.display = 'none';
+                besinSelect.required = true;
+                labelBesin.style.background = '#198754';
+                labelBesin.style.color = '#fff';
+                labelTarif.style.background = '#f8f9fa';
+                labelTarif.style.color = '#666';
+                document.getElementById('gizliTarifId').value = '';
+                besinSecildi();
+            } else {
+                besinKutusu.style.display = 'none';
+                tarifKutusu.style.display = 'block';
+                besinSelect.required = false;
+                besinSelect.value = '';
+                labelTarif.style.background = '#0d6efd';
+                labelTarif.style.color = '#fff';
+                labelBesin.style.background = '#f8f9fa';
+                labelBesin.style.color = '#666';
+                listeyeDon();
+                document.getElementById('birimYazisi').innerText = 'Porsiyon';
+                document.getElementById('miktarInput').placeholder = 'Örn: 1 veya 1.5';
+            }
+        }
+
+        function tarifDetayGoster(id) {
+            document.getElementById('tarifListeEkrani').style.display = 'none';
+            document.getElementById('tarifDetay_' + id).style.display = 'block';
+        }
+
+        function listeyeDon() {
+            document.querySelectorAll('.tarif-detay-ekrani').forEach(function (e) { e.style.display = 'none'; });
+            document.getElementById('tarifSecildiEkrani').style.display = 'none';
+            document.getElementById('gizliTarifId').value = '';
+            document.getElementById('tarifListeEkrani').style.display = 'block';
+        }
+
+        function tarifSec(id, ad) {
+            document.getElementById('tarifListeEkrani').style.display = 'none';
+            document.querySelectorAll('.tarif-detay-ekrani').forEach(function (e) { e.style.display = 'none'; });
+            document.getElementById('secilenTarifAdiDisplay').innerText = ad;
+            document.getElementById('tarifSecildiEkrani').style.display = 'flex';
+            document.getElementById('gizliTarifId').value = id;
+            document.getElementById('miktarInput').focus();
+        }
+    </script>
+</body>
+</html>
